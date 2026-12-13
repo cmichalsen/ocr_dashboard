@@ -6,7 +6,7 @@ rerouted for low confidence, errors, and a PR flow panel (being coded, in review
 Chris views it on his phone over Tailscale.
 
 This file is the plan for the whole chain. Each PR gets a detailed section (with milestones for the
-coder) when it starts. Only PR 1 is detailed today.
+coder) when it starts. PR 1 is merged; PR 2 is detailed below.
 
 ## Shared contract
 
@@ -167,3 +167,65 @@ File: `.gitignore`, with a comment line and two patterns:
   of real documents.
 - `git check-ignore .env` and `git check-ignore .env.local` both succeed.
 - Total changed lines under about 100 (`git diff --stat`).
+
+## PR 2: pages per minute panel and import steps
+
+Branch: `dash/02-pages-panel`. Files:
+
+- `dashboards/ocr-pipeline.json` (new): the dashboard with one panel.
+- `README.md`: the "How to import the dashboard" section gets real steps.
+- `QWEN.md` (new): the coder's rules, written by Claude from PR 1's review notes (Chris's rule: lessons
+  from each merged PR ride in the next PR). Not written by the coder.
+
+Target: under about 100 changed lines, not counting the JSON's boilerplate.
+
+### Milestone 1: dashboards/ocr-pipeline.json
+
+A Grafana 12 dashboard JSON (the kind you get from "Export, Export as JSON") with exactly these values
+and nothing else that is not needed:
+
+- Top level: `"uid": "ocr-pipeline"`, `"title": "OCR Pipeline"`, `"tags": ["ocr"]`,
+  `"schemaVersion": 41`, `"editable": true`, `"refresh": "10s"`,
+  `"time": {"from": "now-1h", "to": "now"}`, `"timezone": "browser"`, `"version": 1`,
+  `"panels"` with exactly one panel. No `"id"` field (Grafana gives one on import).
+- The panel: `"id": 1`, `"type": "timeseries"`, `"title": "Pages per minute"`,
+  `"description": "Pages finished per minute, one line per engine. Shows No data until PR 5 lands."`,
+  `"gridPos": {"h": 8, "w": 24, "x": 0, "y": 0}` (full width, which reads well on a phone),
+  `"datasource": {"type": "prometheus", "uid": "prom"}`.
+- One query (target): `"refId": "A"`, same datasource object,
+  `"expr": "sum by (engine) (rate(ocr_pages_processed_total[1m])) * 60"`,
+  `"legendFormat": "{{engine}}"`.
+- `"fieldConfig": {"defaults": {"unit": "short", "min": 0, "decimals": 1,
+  "custom": {"lineWidth": 2, "fillOpacity": 10}}, "overrides": []}`.
+- `"options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true},
+  "tooltip": {"mode": "multi", "sort": "desc"}}`.
+- Two-space indentation, keys in the order listed.
+
+### Milestone 2: README import steps
+
+Replace the line "Coming in PR 2." under "How to import the dashboard" with numbered steps in plain
+words (about 10 lines):
+
+1. Open Grafana at http://10.0.0.41:3000 and sign in.
+2. Make the folder once: Dashboards, New, New folder, name it `OCR Pipeline`.
+3. Import: Dashboards, New, Import, then upload `dashboards/ocr-pipeline.json` (or paste its text).
+4. Pick the folder `OCR Pipeline` and click Import. Do not tick anything that overwrites another
+   dashboard; this one has its own uid `ocr-pipeline`.
+5. The panel says "No data" until the pipeline reports pages (PR 5) and Prometheus reads them (PR 3).
+   That is expected.
+6. To update it after a later PR: import the new file the same way and choose to overwrite only
+   "OCR Pipeline".
+
+Then one sentence, "What the panel shows", explaining the query in plain words: `rate(...[1m])` is how
+fast the page counter grew per second over the last minute, `* 60` turns that into pages per minute,
+and `sum by (engine)` gives one line per engine.
+
+### Checks (run by the harness before review)
+
+- Only `dashboards/ocr-pipeline.json`, `README.md`, `QWEN.md` and `PLAN.md` changed.
+- The JSON parses; uid `ocr-pipeline`; exactly one panel; datasource uid `prom`; the expr is exactly the
+  one above.
+- Prometheus on the NAS accepts the query (`/api/v1/query` returns status success; an empty result is
+  fine before PR 5).
+- No IP addresses except 10.0.0.82 and 10.0.0.41; nothing token-like.
+- Changed lines outside the JSON under about 100.
