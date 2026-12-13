@@ -189,7 +189,7 @@ and nothing else that is not needed:
   `"time": {"from": "now-1h", "to": "now"}`, `"timezone": "browser"`, `"version": 1`,
   `"panels"` with exactly one panel. No `"id"` field (Grafana gives one on import).
 - The panel: `"id": 1`, `"type": "timeseries"`, `"title": "Pages per minute"`,
-  `"description": "Pages finished per minute, one line per engine. Shows No data until PR 5 lands."`,
+  `"description": "Pages finished per minute, one line per engine. Shows No data until the pipeline reports pages."`,
   `"gridPos": {"h": 8, "w": 24, "x": 0, "y": 0}` (full width, which reads well on a phone),
   `"datasource": {"type": "prometheus", "uid": "prom"}`.
 - One query (target): `"refId": "A"`, same datasource object,
@@ -209,12 +209,13 @@ words (about 10 lines):
 1. Open Grafana at http://10.0.0.41:3000 and sign in.
 2. Make the folder once: Dashboards, New, New folder, name it `OCR Pipeline`.
 3. Import: Dashboards, New, Import, then upload `dashboards/ocr-pipeline.json` (or paste its text).
-4. Pick the folder `OCR Pipeline` and click Import. Do not tick anything that overwrites another
-   dashboard; this one has its own uid `ocr-pipeline`.
+4. Pick the folder `OCR Pipeline` and click Import. If Grafana shows "Import (Overwrite)" instead,
+   stop: another dashboard already uses the uid (a fixed id Grafana uses to tell dashboards apart)
+   `ocr-pipeline`.
 5. The panel says "No data" until the pipeline reports pages (PR 5) and Prometheus reads them (PR 3).
    That is expected.
-6. To update it after a later PR: import the new file the same way and choose to overwrite only
-   "OCR Pipeline".
+6. To update it after a later PR: import the new file the same way and click "Import (Overwrite)";
+   it only replaces the dashboard with uid `ocr-pipeline`.
 
 Then one sentence, "What the panel shows", explaining the query in plain words: `rate(...[1m])` is how
 fast the page counter grew per second over the last minute, `* 60` turns that into pages per minute,
