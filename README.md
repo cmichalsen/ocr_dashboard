@@ -2,7 +2,9 @@
 
 ## What it does
 
-This repo will hold a Grafana dashboard for the OCR pipeline running on MAIN. When finished it will have six panels: pages per minute, time per page, queue depth, rerouted pages, errors, and PR flow. You can view it on your phone over Tailscale.
+This repo holds a Grafana dashboard for the OCR pipeline running on MAIN (one panel so far).
+When finished it will have six panels: pages per minute, time per page, queue depth, rerouted pages,
+errors, and PR flow. You can view it on your phone over Tailscale.
 
 ## What you need
 
@@ -13,7 +15,22 @@ This repo will hold a Grafana dashboard for the OCR pipeline running on MAIN. Wh
 
 ## How to import the dashboard
 
-Coming in PR 2.
+1. Open Grafana at http://10.0.0.41:3000 and sign in.
+2. Make the folder once: Dashboards, New, New folder, name it `OCR Pipeline`.
+3. Import: Dashboards, New, Import, then upload `dashboards/ocr-pipeline.json` (or paste its text).
+4. Pick the folder `OCR Pipeline` and click Import. If Grafana shows "Import (Overwrite)" instead,
+   stop: another dashboard already uses the uid (a fixed id Grafana uses to tell dashboards apart)
+   `ocr-pipeline`.
+5. The panel says "No data" until the pipeline reports pages (PRs 4 and 5) and Prometheus reads them
+   (PR 3). That is expected.
+6. To update it after a later PR: import the new file the same way and click "Import (Overwrite)";
+   it only replaces the dashboard with uid `ocr-pipeline`.
+
+What the panel shows: the panel's query is
+`sum by (engine) (rate(ocr_pages_processed_total[1m])) * 60`.
+`rate(...[1m])` is how fast the page counter grew per second over the last minute.
+`* 60` turns that into pages per minute.
+`sum by (engine)` gives one line per engine.
 
 ## How to check the numbers
 
