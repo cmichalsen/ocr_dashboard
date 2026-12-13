@@ -4,13 +4,13 @@ A metric is a named number that the pipeline reports. Prometheus reads it every 
 
 ## Metric types
 
-- **Counter**: a number that only goes up, like a car's odometer; Grafana shows how fast it grows.
-- **Gauge**: a number that goes up and down, like a speedometer; Grafana shows its current value.
-- **Histogram**: counts how many things fell into each size bucket (for example pages that took under 1 second, under 5 seconds); used to show typical and slow times.
+- counter: a number that only goes up, like a car's odometer; Grafana shows how fast it grows.
+- gauge: a number that goes up and down, like a speedometer; Grafana shows its current value.
+- histogram: counts how many things fell into each size bucket (for example pages that took under 1 second, under 5 seconds); used to show typical and slow times.
 
 ## Labels
 
-A label is a short tag on a metric that lets a panel split it, for example by engine. Label values are short fixed words only — never file names, paths or document text.
+A label is a short tag on a metric that lets a panel split it, for example by engine. Label values are short fixed words only. Never file names, paths or document text.
 
 ## The metrics
 
@@ -18,7 +18,7 @@ A label is a short tag on a metric that lets a panel split it, for example by en
 
 - What it counts: the number of pages the pipeline has finished processing.
 - Type: counter.
-- Labels: `block` (which stage of the pipeline), `engine` (which OCR engine, for example `cpu` or `gpu`).
+- Labels: `block` (which stage of the pipeline), `engine` (which OCR engine; word list fixed in PR 5).
 - Fed by: every block; coming in PR 5.
 - Shown in: Pages per minute panel; coming in PR 2.
 
@@ -32,7 +32,7 @@ A label is a short tag on a metric that lets a panel split it, for example by en
 
 ### `ocr_queue_depth`
 
-- What it counts: how many pages are waiting in the queue right now.
+- What it counts: how many pages are waiting between the CPU stage and the GPU stage right now.
 - Type: gauge.
 - Labels: none.
 - Fed by: block 6; coming in a later PR.
@@ -40,7 +40,7 @@ A label is a short tag on a metric that lets a panel split it, for example by en
 
 ### `ocr_pages_rerouted_total`
 
-- What it counts: the number of pages that were sent to a different processing path.
+- What it counts: the number of pages sent to another engine because the first result had low confidence.
 - Type: counter.
 - Labels: none.
 - Fed by: block 6; coming in a later PR.
@@ -50,14 +50,14 @@ A label is a short tag on a metric that lets a panel split it, for example by en
 
 - What it counts: the number of errors the pipeline has hit.
 - Type: counter.
-- Labels: `block` (which stage), `kind` (what type of error, for example `open_failed`).
+- Labels: `block` (which stage), `kind` (what type of error, for example `open_failed`; word list fixed in PR 6).
 - Fed by: every block; coming in PR 6.
 - Shown in: Errors panel; coming in PR 7.
 
 ### `ocr_prs`
 
-- What it counts: how many pull requests are in each stage of review right now.
+- What it counts: how many pull requests are in each step right now.
 - Type: gauge.
-- Labels: `state` — `coding` (work in progress), `in_review` (waiting for someone else to look), `waiting_on_chris` (waiting on Chris's review).
+- Labels: `state`: `coding` (being written by the coder model), `in_review` (being checked by the reviewer model), `waiting_on_chris` (waiting on Chris's review).
 - Fed by: the `pr-status` tool; coming in PRs 8 to 10.
 - Shown in: PR flow panel; coming in PR 11.
