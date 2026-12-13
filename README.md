@@ -21,8 +21,8 @@ errors, and PR flow. You can view it on your phone over Tailscale.
 4. Pick the folder `OCR Pipeline` and click Import. If Grafana shows "Import (Overwrite)" instead,
    stop: another dashboard already uses the uid (a fixed id Grafana uses to tell dashboards apart)
    `ocr-pipeline`.
-5. The panel says "No data" until the pipeline reports pages (PR 5) and Prometheus reads them (PR 3).
-   That is expected.
+5. The panel says "No data" until the pipeline reports pages (PRs 4 and 5) and Prometheus reads them
+   (PR 3). That is expected.
 6. To update it after a later PR: import the new file the same way and click "Import (Overwrite)";
    it only replaces the dashboard with uid `ocr-pipeline`.
 
