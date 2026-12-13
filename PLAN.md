@@ -146,7 +146,7 @@ File: `README.md`.
      coming in PR 3 (Prometheus) and PR 4 (the pipeline's metrics page)."
    - Where things run: the "Where things run" table from the Shared contract, with "(coming in
      PR 4)" after port 9470 and "(coming in PR 10)" after port 9471.
-   - Safety rules: the five bullets from the Shared contract's safety rules, in plain words.
+   - Safety rules: the four bullets from the Shared contract's safety rules, in plain words.
 3. No other sections. No install steps yet.
 
 ### Milestone 3: .gitignore
