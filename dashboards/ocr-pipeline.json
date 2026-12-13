@@ -16,7 +16,7 @@
       "id": 1,
       "type": "timeseries",
       "title": "Pages per minute",
-      "description": "Pages finished per minute, one line per engine. Shows No data until PR 5 lands.",
+      "description": "Pages finished per minute, one line per engine. Shows No data until the pipeline reports pages.",
       "gridPos": {
         "h": 8,
         "w": 24,
